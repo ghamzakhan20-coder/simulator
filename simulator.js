@@ -10,9 +10,10 @@ const deviceId = "ESP32-001";
 
 // Fixed Vehicle Location
 const FIXED_LOCATION = {
-  lat: 24.964724,
-  lng: 67.053618,
+  lat: 24.975794,
+  lng: 67.046950,
 };
+
 
 function generateData() {
   return {
