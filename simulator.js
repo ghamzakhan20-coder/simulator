@@ -1,5 +1,5 @@
-// Vehicle Data Simulator
-// Smooth Route Simulation
+// Vehicle Data Simulator (Parked Vehicle)
+// Engine OFF + Fixed Location
 // Run: node simulator.js
 
 const API_URL =
@@ -7,85 +7,36 @@ const API_URL =
   "https://fleet-2-0.onrender.com/api/vehicle-data";
 
 const deviceId = "ESP32-001";
-// const API_URL = "http://localhost:5000/api/vehicle-data";
 
-// Main Route
-const ROUTE = [
-  { lat: 24.964724, lng: 67.053618 },
-  { lat: 24.964458, lng: 67.053713 },
-  { lat: 24.964188, lng: 67.053717 },
-  { lat: 24.963903, lng: 67.053743 },
-  { lat: 24.963658, lng: 67.053771 },
-  { lat: 24.963286, lng: 67.053817 },
-  { lat: 24.962812, lng: 67.053833 },
-  { lat: 24.962612, lng: 67.053665 }
-];
-
-// Generate smooth path
-function generateSmoothRoute(route, stepsPerSegment = 20) {
-  const smoothRoute = [];
-
-  for (let i = 0; i < route.length - 1; i++) {
-    const start = route[i];
-    const end = route[i + 1];
-
-    for (let step = 0; step < stepsPerSegment; step++) {
-      const t = step / stepsPerSegment;
-
-      smoothRoute.push({
-        lat: start.lat + (end.lat - start.lat) * t,
-        lng: start.lng + (end.lng - start.lng) * t,
-      });
-    }
-  }
-
-  smoothRoute.push(route[route.length - 1]);
-
-  return smoothRoute;
-}
-
-const SMOOTH_ROUTE = generateSmoothRoute(ROUTE, 20);
-
-let currentIndex = 0;
-
-function randomBetween(min, max) {
-  return Number((Math.random() * (max - min) + min).toFixed(2));
-}
-
-function getNextLocation() {
-  const point = SMOOTH_ROUTE[currentIndex];
-
-  currentIndex++;
-
-  // Loop forever
-  if (currentIndex >= SMOOTH_ROUTE.length) {
-    currentIndex = 0;
-  }
-
-  return point;
-}
+// Fixed Vehicle Location
+const FIXED_LOCATION = {
+  lat: 24.964724,
+  lng: 67.053618,
+};
 
 function generateData() {
-  const location = getNextLocation();
-
   return {
     deviceId,
 
-    latitude: location.lat,
-    longitude: location.lng,
+    // Fixed GPS Coordinates
+    latitude: FIXED_LOCATION.lat,
+    longitude: FIXED_LOCATION.lng,
 
-    speed: randomBetween(25, 45),
-    altitude: randomBetween(5, 15),
-    heading: randomBetween(0, 360),
-    satellites: Math.floor(randomBetween(8, 12)),
+    // GPS Data
+    speed: 0,
+    altitude: 10,
+    heading: 0,
+    satellites: 10,
 
-    engineStatus: "ON",
-    rpm: randomBetween(1500, 2800),
-    engineTemp: randomBetween(82, 92),
-    fuelLevel: randomBetween(55, 85),
-    batteryVoltage: randomBetween(12.4, 14.0),
-    obdSpeed: randomBetween(25, 45),
+    // Engine OFF
+    engineStatus: "OFF",
+    rpm: 0,
+    engineTemp: 35,
+    fuelLevel: 72,
+    batteryVoltage: 12.6,
+    obdSpeed: 0,
 
+    // No Fault Codes
     dtcCodes: [],
   };
 }
@@ -105,23 +56,31 @@ async function sendData() {
     console.log(
       `[${new Date().toLocaleTimeString()}] 📍 ${payload.latitude.toFixed(
         6
-      )}, ${payload.longitude.toFixed(6)} | ${payload.speed} km/h`
+      )}, ${payload.longitude.toFixed(
+        6
+      )} | ENGINE OFF | PARKED | Fuel: ${
+        payload.fuelLevel
+      }% | Battery: ${payload.batteryVoltage}V`
     );
 
     if (!response.ok) {
-      console.error("❌ Server Error");
+      console.error("❌ Server Error:", response.status);
     }
   } catch (err) {
     console.error("❌ Failed:", err.message);
   }
 }
 
-console.log("🚗 Smooth Route Simulator Started");
-console.log(`📡 ${API_URL}`);
-console.log(`🛣 Route Points: ${SMOOTH_ROUTE.length}`);
-console.log("🔄 Infinite Loop Enabled");
+console.log("🚗 Parked Vehicle Simulator Started");
+console.log(`📡 API: ${API_URL}`);
+console.log(
+  `📍 Fixed Location: ${FIXED_LOCATION.lat}, ${FIXED_LOCATION.lng}`
+);
+console.log("🔴 Engine Status: OFF");
+console.log("🅿️ Vehicle Status: PARKED");
+console.log("🔄 Sending data every 2 seconds");
 
 sendData();
 
-// 2 sec interval = smooth tracking
+// Send data every 2 seconds
 setInterval(sendData, 2000);
